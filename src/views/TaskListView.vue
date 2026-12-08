@@ -2,7 +2,7 @@
   <v-container class="py-6" max-width="1400">
     <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-4">
       <div>
-        <div class="text-h4 font-weight-bold">Daftar Tugas</div>
+        <div class="text-h4 font-weight-bold">Daftar Tugas Teknisi</div>
         <div class="text-body-2 text-medium-emphasis">
           Filter laporan berdasarkan rentang tanggal dan status, lalu kelola progres perbaikan.
         </div>
@@ -21,26 +21,56 @@
     <v-card class="pa-4 mb-4">
       <v-row dense align="start">
         <v-col cols="12" sm="6" md="3">
-          <v-text-field
-            v-model="filters.tgl1"
-            label="Tanggal awal"
-            placeholder="2026-01-01"
-            hint="YYYY-MM-DD atau YYYY-MM-DD HH:mm:ss"
-            persistent-hint
-            clearable
-            @keyup.enter="loadTasks"
-          />
+          <v-menu
+            v-model="menu.tgl1"
+            :close-on-content-click="false"
+            location="bottom start"
+            transition="scale-transition"
+          >
+            <template #activator="{ props: menuProps }">
+              <v-text-field
+                v-bind="menuProps"
+                :model-value="tampilTanggal(filters.tgl1)"
+                label="Tanggal awal"
+                prepend-inner-icon="mdi-calendar-month-outline"
+                readonly
+                hide-details
+                class="picker-field"
+              />
+            </template>
+            <v-date-picker
+              v-model="filters.tgl1"
+              color="primary"
+              show-adjacent-months
+              @update:model-value="onPilihTanggal('tgl1', $event)"
+            />
+          </v-menu>
         </v-col>
         <v-col cols="12" sm="6" md="3">
-          <v-text-field
-            v-model="filters.tgl2"
-            label="Tanggal akhir"
-            placeholder="2026-12-31"
-            hint="YYYY-MM-DD atau YYYY-MM-DD HH:mm:ss"
-            persistent-hint
-            clearable
-            @keyup.enter="loadTasks"
-          />
+          <v-menu
+            v-model="menu.tgl2"
+            :close-on-content-click="false"
+            location="bottom start"
+            transition="scale-transition"
+          >
+            <template #activator="{ props: menuProps }">
+              <v-text-field
+                v-bind="menuProps"
+                :model-value="tampilTanggal(filters.tgl2)"
+                label="Tanggal akhir"
+                prepend-inner-icon="mdi-calendar-month-outline"
+                readonly
+                hide-details
+                class="picker-field"
+              />
+            </template>
+            <v-date-picker
+              v-model="filters.tgl2"
+              color="primary"
+              show-adjacent-months
+              @update:model-value="onPilihTanggal('tgl2', $event)"
+            />
+          </v-menu>
         </v-col>
         <v-col cols="12" sm="6" md="3">
           <v-select
@@ -50,11 +80,20 @@
             @update:model-value="onStatusChange"
           />
         </v-col>
-        <v-col cols="12" sm="6" md="3" class="d-flex ga-2">
-          <v-btn color="primary" prepend-icon="mdi-magnify" :loading="loading" @click="loadTasks">
+        <v-col cols="12" sm="6" md="3" class="d-flex ga-2 align-start">
+          <v-btn
+            color="primary"
+            height="48"
+            class="flex-grow-1"
+            prepend-icon="mdi-magnify"
+            :loading="loading"
+            @click="loadTasks"
+          >
             Tampilkan
           </v-btn>
-          <v-btn variant="text" @click="resetFilter">Reset filter</v-btn>
+          <v-btn variant="outlined" height="48" class="flex-grow-1" @click="resetFilter">
+            Reset filter
+          </v-btn>
         </v-col>
       </v-row>
     </v-card>
@@ -121,7 +160,7 @@
           </tr>
           <tr v-for="task in displayedTasks" :key="task.idPelaporan">
             <td class="text-body-2">{{ task.idPelaporan }}</td>
-            <td style="min-width: 300px; max-width: 380px">
+            <td style="min-width: 230px; max-width: 320px">
               <div class="font-weight-medium text-body-2">
                 {{ task.Kategori }}
               </div>
@@ -132,11 +171,11 @@
                 <v-icon icon="mdi-laptop" size="12" class="mr-1" />{{ task.Aset }}
               </div>
             </td>
-            <td style="min-width: 160px">
+            <td style="min-width: 130px">
               <div class="text-body-2">{{ task.Pelapor }}</div>
               <div class="text-caption text-medium-emphasis">{{ task.Bagian }}</div>
             </td>
-            <td class="text-body-2" style="min-width: 150px">{{ task.Lokasi }}</td>
+            <td class="text-body-2" style="min-width: 120px">{{ task.Lokasi }}</td>
             <td class="text-no-wrap text-body-2">{{ formatTanggal(task.tglPelaporan) }}</td>
             <td>
               <v-chip
@@ -148,58 +187,45 @@
               </v-chip>
             </td>
             <td class="text-no-wrap text-body-2">{{ formatMenit(task.estimasiProses) }}</td>
-            <td class="text-right text-no-wrap">
-              <v-tooltip text="Detail tugas">
-                <template #activator="{ props }">
-                  <v-btn
-                    v-bind="props"
-                    icon="mdi-eye-outline"
-                    size="small"
-                    variant="text"
-                    color="primary"
-                    @click="openDetail(task)"
-                  />
-                </template>
-              </v-tooltip>
-
-              <v-tooltip text="Update status proses">
-                <template #activator="{ props }">
-                  <v-btn
-                    v-bind="props"
-                    icon="mdi-play-circle-outline"
-                    size="small"
-                    variant="text"
-                    color="orange-darken-2"
-                    @click="openAction('proses', task)"
-                  />
-                </template>
-              </v-tooltip>
-
-              <v-tooltip text="Update hasil perbaikan">
-                <template #activator="{ props }">
-                  <v-btn
-                    v-bind="props"
-                    icon="mdi-clipboard-check-outline"
-                    size="small"
-                    variant="text"
-                    color="secondary"
-                    @click="openAction('hasil', task)"
-                  />
-                </template>
-              </v-tooltip>
-
-              <v-tooltip text="Update status selesai">
-                <template #activator="{ props }">
-                  <v-btn
-                    v-bind="props"
-                    icon="mdi-flag-checkered"
-                    size="small"
-                    variant="text"
-                    color="green-darken-1"
-                    @click="openAction('selesai', task)"
-                  />
-                </template>
-              </v-tooltip>
+            <td class="text-right" style="min-width: 170px">
+              <div class="action-grid">
+                <v-btn
+                  size="small"
+                  variant="tonal"
+                  color="primary"
+                  class="text-none"
+                  @click="openDetail(task)"
+                >
+                  Detail
+                </v-btn>
+                <v-btn
+                  size="small"
+                  variant="tonal"
+                  color="orange-darken-2"
+                  class="text-none"
+                  @click="openAction('proses', task)"
+                >
+                  Proses
+                </v-btn>
+                <v-btn
+                  size="small"
+                  variant="tonal"
+                  color="secondary"
+                  class="text-none"
+                  @click="openAction('hasil', task)"
+                >
+                  Hasil
+                </v-btn>
+                <v-btn
+                  size="small"
+                  variant="tonal"
+                  color="green-darken-1"
+                  class="text-none"
+                  @click="openAction('selesai', task)"
+                >
+                  Selesai
+                </v-btn>
+              </div>
             </td>
           </tr>
         </tbody>
@@ -272,6 +298,39 @@ const loadError = ref(null)
 const snackbar = reactive({ show: false, text: '', color: 'success' })
 const detail = reactive({ show: false, id: null })
 const action = reactive({ show: false, mode: 'proses', task: null })
+const menu = reactive({ tgl1: false, tgl2: false })
+
+const tanggalFilterFormatter = new Intl.DateTimeFormat('id-ID', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+})
+
+/** Normalisasi nilai date picker (Date atau string) menjadi YYYY-MM-DD. */
+function toIsoDate(value) {
+  if (!value) return ''
+  if (value instanceof Date) {
+    const y = value.getFullYear()
+    const m = String(value.getMonth() + 1).padStart(2, '0')
+    const d = String(value.getDate()).padStart(2, '0')
+    return `${y}-${m}-${d}`
+  }
+  return String(value).slice(0, 10)
+}
+
+/** Tampilkan tanggal filter (YYYY-MM-DD) dalam format yang mudah dibaca. */
+function tampilTanggal(value) {
+  const iso = toIsoDate(value)
+  if (!iso) return ''
+  const date = new Date(`${iso}T00:00:00`)
+  if (Number.isNaN(date.getTime())) return iso
+  return tanggalFilterFormatter.format(date)
+}
+
+function onPilihTanggal(key, value) {
+  filters[key] = toIsoDate(value)
+  menu[key] = false
+}
 
 const page = ref(1)
 const perPage = ref(10)
@@ -325,8 +384,8 @@ async function loadTasks() {
   loading.value = true
   loadError.value = null
 
-  const tgl1 = encodeURIComponent(filters.tgl1 ?? '')
-  const tgl2 = encodeURIComponent(filters.tgl2 ?? '')
+  const tgl1 = encodeURIComponent(toIsoDate(filters.tgl1))
+  const tgl2 = encodeURIComponent(toIsoDate(filters.tgl2))
   const res = await apiRequest(`/task_list/${tgl1}/${tgl2}/${filters.status}`)
 
   if (res.ok) {
@@ -366,3 +425,13 @@ async function onActionSuccess(message) {
 
 onMounted(loadTasks)
 </script>
+
+<style scoped>
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  max-width: 190px;
+  margin-left: auto;
+}
+</style>

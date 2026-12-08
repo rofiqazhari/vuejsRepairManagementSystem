@@ -31,7 +31,7 @@
       >
         <v-tab value="/" to="/">
           <v-icon start icon="mdi-format-list-checks" />
-          Daftar Tugas
+          Daftar Tugas Teknisi
         </v-tab>
       </v-tabs>
 
