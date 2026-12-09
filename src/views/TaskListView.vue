@@ -146,7 +146,9 @@
             <th>Laporan</th>
             <th>Pelapor</th>
             <th>Lokasi</th>
-            <th>Tanggal</th>
+            <th v-if="activeStatus === 'belum' || activeStatus === 'proses'">Tgl. Pelaporan</th>
+            <th v-if="activeStatus === 'proses' || activeStatus === 'selesai'">Tgl. Proses</th>
+            <th v-if="activeStatus === 'selesai'">Tgl. Selesai</th>
             <th>Status</th>
             <th>Estimasi</th>
             <th class="text-right">Aksi</th>
@@ -154,7 +156,7 @@
         </thead>
         <tbody>
           <tr v-if="!tasks.length && !loading">
-            <td colspan="8" class="text-center py-10 text-medium-emphasis">
+            <td :colspan="activeStatus === 'selesai' ? 9 : 8" class="text-center py-10 text-medium-emphasis">
               Belum ada data. Klik "Tampilkan" untuk memuat daftar tugas.
             </td>
           </tr>
@@ -176,7 +178,15 @@
               <div class="text-caption text-medium-emphasis">{{ task.Bagian }}</div>
             </td>
             <td class="text-body-2" style="min-width: 120px">{{ task.Lokasi }}</td>
-            <td class="text-no-wrap text-body-2">{{ formatTanggal(task.tglPelaporan) }}</td>
+            <td v-if="activeStatus === 'belum' || activeStatus === 'proses'" class="text-no-wrap text-body-2">
+              {{ formatTanggal(task.tglPelaporan) }}
+            </td>
+            <td v-if="activeStatus === 'proses' || activeStatus === 'selesai'" class="text-no-wrap text-body-2">
+              {{ formatTanggal(task.tglProses) }}
+            </td>
+            <td v-if="activeStatus === 'selesai'" class="text-no-wrap text-body-2">
+              {{ formatTanggal(task.tglSelesai || task.tglPerbaikan) }}
+            </td>
             <td>
               <v-chip
                 :color="statusMeta(task.status).color"
@@ -190,37 +200,45 @@
             <td class="text-right" style="min-width: 170px">
               <div class="action-grid">
                 <v-btn
+                  v-if="activeStatus !== 'proses'"
                   size="small"
                   variant="tonal"
                   color="primary"
                   class="text-none"
+                  prepend-icon="mdi-eye-outline"
                   @click="openDetail(task)"
                 >
                   Detail
                 </v-btn>
                 <v-btn
+                  v-if="activeStatus === 'belum'"
                   size="small"
                   variant="tonal"
                   color="orange-darken-2"
                   class="text-none"
+                  prepend-icon="mdi-play-circle-outline"
                   @click="openAction('proses', task)"
                 >
                   Proses
                 </v-btn>
                 <v-btn
+                  v-if="activeStatus !== 'belum'"
                   size="small"
                   variant="tonal"
                   color="secondary"
                   class="text-none"
+                  prepend-icon="mdi-clipboard-check-outline"
                   @click="openAction('hasil', task)"
                 >
                   Hasil
                 </v-btn>
                 <v-btn
+                  v-if="activeStatus === 'proses'"
                   size="small"
                   variant="tonal"
                   color="green-darken-1"
                   class="text-none"
+                  prepend-icon="mdi-flag-checkered"
                   @click="openAction('selesai', task)"
                 >
                   Selesai
@@ -282,7 +300,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { apiRequest } from '@/api/client'
 import TaskActionDialog from '@/components/TaskActionDialog.vue'
 import TaskDetailDialog from '@/components/TaskDetailDialog.vue'
-import { formatMenit, formatTanggal, statusMeta } from '@/utils/format'
+import { formatMenit, formatTanggal, statusKey, statusMeta } from '@/utils/format'
 
 const statusOptions = [
   { title: 'Belum', value: 0 },
@@ -292,6 +310,8 @@ const statusOptions = [
 
 const defaultFilter = { tgl1: '2026-01-01', tgl2: '2026-12-31', status: 0 }
 const filters = reactive({ ...defaultFilter })
+
+const activeStatus = computed(() => statusKey(filters.status))
 const tasks = ref([])
 const loading = ref(false)
 const loadError = ref(null)

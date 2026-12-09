@@ -42,9 +42,19 @@
             {{ task.Lokasi }} · {{ task.Pelapor }} ({{ task.Bagian }})
           </div>
           <div class="text-caption text-medium-emphasis summary-meta">
-            {{ formatTanggal(task.tglPelaporan) }} · Estimasi
+            Pelaporan: {{ formatTanggal(task.tglPelaporan) }} · Estimasi
             {{ formatMenit(task.estimasiProses) }} · Batas biaya
             {{ formatRupiah(task.batasBiaya) }}
+          </div>
+          <div
+            v-if="task.tglProses || task.tglSelesai || task.tglPerbaikan"
+            class="text-caption text-medium-emphasis summary-meta mt-1"
+          >
+            <span v-if="task.tglProses">Proses: {{ formatTanggal(task.tglProses) }}</span>
+            <span v-if="task.tglProses && (task.tglSelesai || task.tglPerbaikan)"> · </span>
+            <span v-if="task.tglSelesai || task.tglPerbaikan">
+              Selesai: {{ formatTanggal(task.tglSelesai || task.tglPerbaikan) }}
+            </span>
           </div>
           <div class="text-body-2 summary-isi mt-2">{{ task.isiPelaporan }}</div>
         </v-sheet>
@@ -106,6 +116,26 @@
 
         <!-- Skenario 10-11 -->
         <template v-if="mode === 'selesai'">
+          <v-sheet class="pa-3 mb-3" rounded="lg" border>
+            <div class="text-caption text-medium-emphasis mb-1">Hasil perbaikan</div>
+            <div class="text-body-2" style="white-space: pre-wrap">
+              {{ task?.hasilPerbaikan || 'Belum ada hasil perbaikan.' }}
+            </div>
+            <v-divider class="my-3" />
+            <div class="d-flex flex-wrap ga-4 text-caption">
+              <div>
+                <span class="text-medium-emphasis">Tgl. proses:</span>
+                <span class="font-weight-medium ml-1">{{ formatTanggal(task?.tglProses) }}</span>
+              </div>
+              <div>
+                <span class="text-medium-emphasis">Tgl. perbaikan/selesai:</span>
+                <span class="font-weight-medium ml-1">
+                  {{ formatTanggal(task?.tglSelesai || task?.tglPerbaikan) }}
+                </span>
+              </div>
+            </div>
+          </v-sheet>
+
           <v-alert type="info" variant="tonal" density="comfortable">
             Tugas hanya bisa diselesaikan jika statusnya sudah <strong>Proses</strong>.
           </v-alert>
