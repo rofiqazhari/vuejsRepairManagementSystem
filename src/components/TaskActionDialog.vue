@@ -128,10 +128,14 @@
                 <span class="font-weight-medium ml-1">{{ formatTanggal(task?.tglProses) }}</span>
               </div>
               <div>
-                <span class="text-medium-emphasis">Tgl. perbaikan/selesai:</span>
+                <span class="text-medium-emphasis">Tgl. perbaikan:</span>
                 <span class="font-weight-medium ml-1">
-                  {{ formatTanggal(task?.tglSelesai || task?.tglPerbaikan) }}
+                  {{ formatTanggal(task?.tglPerbaikan) }}
                 </span>
+              </div>
+              <div>
+                <span class="text-medium-emphasis">Tgl. selesai:</span>
+                <span class="font-weight-medium ml-1">{{ formatTanggal(task?.tglSelesai) }}</span>
               </div>
             </div>
           </v-sheet>
@@ -166,7 +170,7 @@
       <v-card-actions class="px-4 pb-4">
         <v-btn variant="text" @click="emit('update:modelValue', false)">Tutup</v-btn>
         <v-spacer />
-        <v-btn color="primary" :loading="loading" @click="kirim">Kirim</v-btn>
+        <v-btn color="primary" :loading="loading" @click="kirim">Simpan</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
